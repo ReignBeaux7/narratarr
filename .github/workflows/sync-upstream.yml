@@ -99,7 +99,12 @@ jobs:
           VERSION: ${{ steps.merge.outputs.latest }}
         run: |
           if gh release view "fork-$VERSION" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            echo "Release fork-$VERSION already exists."; exit 0
+            git fetch --quiet --force origin "refs/tags/fork-$VERSION:refs/tags/fork-$VERSION" || true
+            if git merge-base --is-ancestor "fork-$VERSION" HEAD 2>/dev/null; then
+              echo "Release fork-$VERSION already exists."; exit 0
+            fi
+            # Its commit is no longer part of main's history: publish it again on the current commit.
+            gh release delete "fork-$VERSION" --repo "${{ github.repository }}" --cleanup-tag --yes
           fi
           python3 .github/fork-release-notes.py "$VERSION" > release-notes.md
           gh release create "fork-$VERSION" --repo "${{ github.repository }}" --target "$(git rev-parse HEAD)" \
