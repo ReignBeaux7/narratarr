@@ -1,0 +1,35 @@
+name: Re-point releases (one time)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  retag:
+    if: github.repository != 'narratarr/narratarr'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Move each fork release to the matching commit on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --quiet --tags --force origin
+          latest=$(gh release list --repo "${{ github.repository }}" --limit 100 --json tagName -q '.[].tagName' | grep '^fork-v' | sort -V | tail -n 1)
+          for tag in $(gh release list --repo "${{ github.repository }}" --limit 100 --json tagName -q '.[].tagName' | grep '^fork-v' | sort -V); do
+            tree=$(git rev-parse "$tag^{tree}")
+            subject=$(git log -1 --format=%s "$tag")
+            new=$(git log --format='%H %T %s' origin/main | awk -v t="$tree" -v s="$subject" '$2 == t && substr($0, index($0, $3)) == s {print $1; exit}')
+            if [ -z "$new" ]; then echo "::error::No matching commit on main for $tag"; exit 1; fi
+            if [ "$new" = "$(git rev-parse "$tag^{commit}")" ]; then echo "$tag already points at main"; continue; fi
+            title=$(gh release view "$tag" --repo "${{ github.repository }}" --json name -q .name)
+            python3 .github/fork-release-notes.py "${tag#fork-}" > notes.md
+            gh release delete "$tag" --repo "${{ github.repository }}" --cleanup-tag --yes
+            flag=--latest=false; [ "$tag" = "$latest" ] && flag=--latest
+            gh release create "$tag" --repo "${{ github.repository }}" --target "$new" --title "$title" --notes-file notes.md $flag
+            echo "Moved $tag to $new"
+          done
