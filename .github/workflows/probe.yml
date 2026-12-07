@@ -1,0 +1,13 @@
+name: probe
+on:
+  push:
+    branches: [picked-for-you]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for t in RawSimilarities NextInSameSeries; do
+            curl -s "https://api.audible.com/1.0/catalog/products/B002V0QUOC/sims?similarity_type=$t&num_results=3" \
+              | python3 -c "import json,sys; d=json.load(sys.stdin); print('$t', 'keys:', list(d)); l=next((v for v in d.values() if isinstance(v, list)), []); print('first item keys:', list(l[0]) if l else 'none', '| count:', len(l))"
+          done
