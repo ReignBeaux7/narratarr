@@ -8,11 +8,11 @@ startup, wanted.find_releases and wanted.grab are wrapped, so automatic searches
 - Most seeders wins: among releases that clearly match the book (match >= AUTO_MATCH),
   the one with the most seeders comes first, instead of Narratarr's order (exact title,
   then free LibriVox, then M4B, then seeders).
-- Preferred versions: releases whose name has one of these words ("GraphicAudio") win
-  over other releases that match, whenever there is one.
+- Preferred versions: releases whose name has one of the chosen words win over other
+  releases that match, whenever there is one. Empty by default.
 - Grab every part: when the chosen release is one part of several ("Part 1 of 3"), the
   other parts are grabbed too. Each part becomes its own book ("Title (Part 2 of 3)"),
-  the way GraphicAudio publishes them, so each gets its own folder.
+  so each gets its own folder.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from . import config, db, wanted
 
 log = logging.getLogger("narratarr.forkprefs")
 
-DEFAULTS = {"prefer_seeders": True, "preferred_words": "GraphicAudio", "all_parts": True}
+DEFAULTS = {"prefer_seeders": True, "preferred_words": "", "all_parts": True}
 FILE = "fork-settings.json"
 _PART_OF = re.compile(r"(?i)(?:\b(?:part|pt\.?|vol(?:ume)?\.?|disc|cd)\s*)?\b(\d{1,2})\s*(?:of|/)\s*(\d{1,2})\b")
 _PART = re.compile(r"(?i)\b(?:part|pt\.?)\s*(\d{1,2})\b")
@@ -58,7 +58,7 @@ def save(changes: dict) -> dict:
 
 
 def words(s: dict) -> list[str]:
-    """'GraphicAudio, Graphic Audio' -> ['graphicaudio'] (spaces and punctuation don't count)."""
+    """'Full Cast, Full-Cast' -> ['fullcast'] (spaces and punctuation don't count)."""
     out = []
     for w in str(s.get("preferred_words") or "").split(","):
         w = re.sub(r"[^a-z0-9]", "", w.lower())

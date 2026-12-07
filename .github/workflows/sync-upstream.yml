@@ -1,10 +1,10 @@
 # Keeps this fork on the newest official Narratarr release, with the phone fix on top.
 #
 # Every 6 hours: if narratarr/narratarr has published a newer release tag (v1.2.3), merge it
-# into main, build a fresh Docker image (ghcr.io/<you>/narratarr:latest), and publish a
+# into main, build a fresh Docker image (ghcr.io/<owner>/narratarr:latest), and publish a
 # release on this fork with Narratarr's notes plus what the fork adds.
 # The fix lives in its own files, so releases merge in cleanly. If one ever can't merge,
-# this run fails, GitHub emails you, and main is left exactly as it was.
+# this run fails (GitHub sends the usual failure email), and main is left exactly as it was.
 #
 # GitHub doesn't let this workflow's own token push a release that changes Narratarr's
 # workflow files (.github/workflows). With a SYNC_TOKEN secret (a fine-grained token with
@@ -105,6 +105,20 @@ jobs:
           gh release create "fork-$VERSION" --repo "${{ github.repository }}" --target "$(git rev-parse HEAD)" \
             --title "Narratarr ${VERSION#v} + phone fix" --notes-file release-notes.md --latest
 
+      # Keeps every release's notes in step with the current text of fork-release-notes.py.
+      - name: Refresh release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for tag in $(gh release list --repo "${{ github.repository }}" --limit 100 --json tagName -q '.[].tagName' | grep '^fork-v'); do
+            python3 .github/fork-release-notes.py "${tag#fork-}" > want.md
+            gh release view "$tag" --repo "${{ github.repository }}" --json body -q .body > have.md
+            if ! diff -q <(sed -e '$a\' want.md) <(sed -e '$a\' have.md) >/dev/null; then
+              gh release edit "$tag" --repo "${{ github.repository }}" --notes-file want.md
+              echo "Updated the notes for $tag"
+            fi
+          done
+
       - name: Say once that this release needs a hand
         if: steps.merge.outputs.needs_token != ''
         env:
@@ -118,5 +132,5 @@ jobs:
           fi
           git tag "$tag" "$(git rev-parse origin/main)"
           git push origin "refs/tags/$tag"
-          echo "::error::Narratarr $VERSION changes GitHub workflow files, so it can't be synced automatically. Nothing changed: the fork and your server stay on the previous version. Fix: on the fork's main page click Sync fork → Update branch (never Discard commits), or ask Claude. To make these automatic, add a SYNC_TOKEN secret (fine-grained token, this repo only, Contents + Workflows read/write)."
+          echo "::error::Narratarr $VERSION changes GitHub workflow files, so it can't be synced automatically. Nothing changed: the fork stays on the previous version. Fix: on the fork's main page click Sync fork → Update branch (never Discard commits). To make these automatic, add a SYNC_TOKEN secret (fine-grained token, this repo only, Contents + Workflows read/write)."
           exit 1

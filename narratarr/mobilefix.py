@@ -9,15 +9,16 @@ around the normal app and then runs it exactly as `narratarr` would:
    Desktops get the original. Files on disk are never touched.
 2. Lighter styles for touch screens: the page links static/mobile.css, which only
    applies on touch devices (media="(hover: none)") and turns off the per-card blur
-   effects and animations that weigh on mobile Safari.
+   effects and animations that weigh on mobile browsers.
 3. Smooth refreshes, on every device: the page also loads static/smooth.js, which stops
    the 2-second library refresh from redrawing whole lists (the page flash and covers
    fading in again). Unchanged cards stay put; only changed ones are swapped.
 4. Covers for indexer results: Prowlarr/Torznab results rarely carry artwork, so Discover
    gives them a cover link (/api/fork/indexer-cover) that looks the book up in Apple's
    audiobook catalog when the picture is actually shown.
+6. "Most seeders" in Discover's Sort menu (static/forkui.js).
 5. Release picking (forkprefs.py, settings in static/forkui.js): most seeders wins,
-   preferred versions such as GraphicAudio, and grabbing every part of multi-part releases.
+   preferred versions, and grabbing every part of multi-part releases.
 
 If anything here fails, Narratarr runs as normal without it.
 """

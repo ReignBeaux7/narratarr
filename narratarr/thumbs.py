@@ -1,8 +1,8 @@
 """Small cover images for phones.
 
 Covers saved next to audiobooks are often 2000-3000 px. A phone decodes each one into
-tens of megabytes of memory, and a Library page full of them makes iOS Safari close the
-tab ("A problem repeatedly occurred"). The browser asks for ?w=480 on touch devices and
+tens of megabytes of memory, and a Library page full of them can make a mobile browser
+close the tab ("A problem repeatedly occurred"). The browser asks for ?w=480 on touch devices and
 gets a small JPEG instead. The original file on disk is never changed.
 
 Pillow is optional: without it, callers fall back to the full-size cover.

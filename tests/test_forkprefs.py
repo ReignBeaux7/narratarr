@@ -10,8 +10,8 @@ def rel(title, seeders=10, match=90, url=None, source="prowlarr", **kw):
 
 def test_settings_default_and_save():
     assert forkprefs.load() == forkprefs.DEFAULTS
-    s = forkprefs.save({"prefer_seeders": False, "preferred_words": " GraphicAudio, Full Cast ", "bogus": 1})
-    assert s == {"prefer_seeders": False, "preferred_words": "GraphicAudio, Full Cast", "all_parts": True}
+    s = forkprefs.save({"prefer_seeders": False, "preferred_words": " Full Cast, Dramatized ", "bogus": 1})
+    assert s == {"prefer_seeders": False, "preferred_words": "Full Cast, Dramatized", "all_parts": True}
     assert forkprefs.load() == s
     assert (config.DATA_DIR / forkprefs.FILE).exists()
 
@@ -23,39 +23,42 @@ def test_most_seeders_wins_among_good_matches():
 
 
 def test_preferred_words_win_and_ignore_spacing():
-    found = [rel("Mistborn [Narrated]", seeders=500), rel("Mistborn (Graphic Audio)", seeders=4)]
-    assert forkprefs.rerank(found)[0]["title"] == "Mistborn (Graphic Audio)"
+    forkprefs.save({"preferred_words": "FullCast"})
+    found = [rel("Example Saga [Narrated]", seeders=500), rel("Example Saga (Full Cast)", seeders=4)]
+    assert forkprefs.rerank(found)[0]["title"] == "Example Saga (Full Cast)"
 
 
 def test_dead_and_unusable_releases_sink():
-    found = [rel("dead GraphicAudio", seeders=0), rel("alive", seeders=2), rel("no client", seeders=900, usable=False)]
+    forkprefs.save({"preferred_words": "Full Cast"})
+    found = [rel("dead Full Cast", seeders=0), rel("alive", seeders=2), rel("no client", seeders=900, usable=False)]
     assert forkprefs.rerank(found)[0]["title"] == "alive"
 
 
 def test_part_detection():
-    assert forkprefs.part_of({"release": "Sanderson - Mistborn 1 [GraphicAudio] Part 2 of 3"}) == (2, 3)
-    assert forkprefs.part_of({"release": "The Final Empire (1/3) GraphicAudio"}) == (1, 3)
-    assert forkprefs.part_of({"release": "Way of Kings Part 4"}) == (4, 0)
+    assert forkprefs.part_of({"release": "A. Writer - Example Saga 1 [Full Cast] Part 2 of 3"}) == (2, 3)
+    assert forkprefs.part_of({"release": "Example Book (1/3) Full Cast"}) == (1, 3)
+    assert forkprefs.part_of({"release": "Another Book Part 4"}) == (4, 0)
     assert forkprefs.part_of({"release": "Catch-22"}) is None
     assert forkprefs.part_of({"release": "1984 [M4B]"}) is None
 
 
 def test_siblings_same_set_and_version():
-    pick = rel("Final Empire [GraphicAudio] Part 1 of 3", seeders=50)
-    found = [pick, rel("Final Empire [GraphicAudio] Part 2 of 3", seeders=40), rel("Final Empire Part 2 of 3", seeders=900),
-             rel("Final Empire [GraphicAudio] Part 3 of 3", seeders=0), rel("Final Empire [GraphicAudio] Part 3 of 3 v2", seeders=8),
-             rel("Final Empire [GraphicAudio] Part 2 of 4", seeders=99)]
+    forkprefs.save({"preferred_words": "Full Cast"})
+    pick = rel("Example Book [Full Cast] Part 1 of 3", seeders=50)
+    found = [pick, rel("Example Book [Full Cast] Part 2 of 3", seeders=40), rel("Example Book Part 2 of 3", seeders=900),
+             rel("Example Book [Full Cast] Part 3 of 3", seeders=0), rel("Example Book [Full Cast] Part 3 of 3 v2", seeders=8),
+             rel("Example Book [Full Cast] Part 2 of 4", seeders=99)]
     sib = forkprefs.siblings(forkprefs.rerank(found), pick, forkprefs.load())
     assert sorted(sib) == [2, 3]
-    assert sib[2]["title"] == "Final Empire [GraphicAudio] Part 2 of 3"
+    assert sib[2]["title"] == "Example Book [Full Cast] Part 2 of 3"
     assert sib[3]["title"].endswith("v2")
 
 
 @pytest.mark.asyncio
 async def test_grab_takes_every_part(monkeypatch):
-    book = db.insert({"source": "audible", "source_url": "audible:B1", "title": "The Final Empire", "author": "Brandon Sanderson",
+    book = db.insert({"source": "audible", "source_url": "audible:B1", "title": "Example Book", "author": "A. Writer",
                       "status": "wanted", "kind": "audiobook"})
-    found = [rel(f"Sanderson - The Final Empire [GraphicAudio] Part {i} of 3", seeders=10 * i, url=f"r{i}") for i in (1, 2, 3)]
+    found = [rel(f"A. Writer - Example Book [Full Cast] Part {i} of 3", seeders=10 * i, url=f"r{i}") for i in (1, 2, 3)]
     grabbed = []
 
     async def fake_find(b):
@@ -71,7 +74,7 @@ async def test_grab_takes_every_part(monkeypatch):
     await forkprefs.find_releases(book)
     await forkprefs.grab(book["id"], "r1", "prowlarr", "queued")
     titles = sorted(b["title"] for b in db.list_books())
-    assert titles == [f"The Final Empire (Part {i} of 3)" for i in (1, 2, 3)]
+    assert titles == [f"Example Book (Part {i} of 3)" for i in (1, 2, 3)]
     assert sorted(u for _, u, _ in grabbed) == ["r1", "r2", "r3"]
     assert all(b["status"] == "queued" for b in db.list_books())
     await forkprefs.grab(book["id"], "r1", "prowlarr", "queued")  # again: no duplicate parts
@@ -110,11 +113,11 @@ def test_settings_endpoint_is_admin_only_and_saves():
 
 
 def test_indexer_results_get_cover_links():
-    data = {"items": [{"source": "prowlarr", "release": "Sanderson - Mistborn [M4B]", "cover_url": ""},
+    data = {"items": [{"source": "prowlarr", "release": "A. Writer - Example Saga [M4B]", "cover_url": ""},
                       {"source": "prowlarr", "release": "Has one", "cover_url": "https://x/y.jpg"},
                       {"source": "librivox", "title": "Free", "cover_url": ""}]}
     out = mobilefix.add_indexer_covers(data)["items"]
-    assert out[0]["cover_url"].startswith("/api/fork/indexer-cover?q=Sanderson%20-%20Mistborn")
+    assert out[0]["cover_url"].startswith("/api/fork/indexer-cover?q=A.%20Writer%20-%20Example%20Saga")
     assert out[1]["cover_url"] == "https://x/y.jpg" and out[2]["cover_url"] == ""
 
 
@@ -123,12 +126,12 @@ async def test_indexer_cover_lookup(monkeypatch):
     from narratarr import search
 
     async def fake_identify(q):
-        return {"title": "Mistborn", "author": "Brandon Sanderson", "cover_url": "https://is1.example/cover.jpg"} if "Mistborn" in q else None
+        return {"title": "Example Saga", "author": "A. Writer", "cover_url": "https://is1.example/cover.jpg"} if "Example Saga" in q else None
 
     async def no_suggestions(*a, **k):
         return []
 
     monkeypatch.setattr(search, "identify", fake_identify)
     monkeypatch.setattr(search, "suggestions", no_suggestions)
-    assert await mobilefix.indexer_cover_url("Brandon Sanderson - Mistborn [M4B]") == "https://is1.example/cover.jpg"
+    assert await mobilefix.indexer_cover_url("A. Writer - Example Saga [M4B]") == "https://is1.example/cover.jpg"
     assert await mobilefix.indexer_cover_url("Unknown thing") == ""

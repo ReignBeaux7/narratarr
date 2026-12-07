@@ -23,6 +23,11 @@ Every 6 hours the fork checks for a new official Narratarr release, merges it, a
 
 ## Fork changes
 
+### 2026-12-06
+- **Sort by seeders:** Discover's Sort menu has a **Most seeders** choice, which orders indexer
+  results by seeder count (results without seeders go last). The choice is remembered.
+- Release picking's preferred versions are now empty by default.
+
 ### 2026-11-12
 - The sync no longer fails every 6 hours when a Narratarr release changes its own GitHub
   workflow files (which the sync isn't allowed to push). It reports it once, then waits.
@@ -32,8 +37,8 @@ Every 6 hours the fork checks for a new official Narratarr release, merges it, a
 - **Release picking** (Settings → Search & sources → Release picking):
   - **Most seeders wins:** among releases that clearly match a Wanted book, the one with the most
     seeders is grabbed.
-  - **Preferred versions:** releases with words you choose (GraphicAudio by default) win
-    whenever one matches.
+  - **Preferred versions:** releases with chosen words (none by default) win whenever one
+    matches.
   - **Grab every part:** when a release is one part of several ("Part 1 of 3"), the other parts
     are grabbed too, each as its own book.
 - **Covers for indexer results:** Prowlarr/Torznab search results now show cover art, looked up

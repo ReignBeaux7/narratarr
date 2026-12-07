@@ -22,8 +22,9 @@ print(f"""## What's new in Narratarr {version}
 Everything above, plus:
 
 - **No page flashing.** Background refreshes keep the cards and covers that didn't change, instead of redrawing the whole page.
-- **Phone-friendly Library.** Phones get small cover images, and touch screens skip the heavy blur effects, so big libraries don't crash mobile Safari.
-- **Smarter release picking.** Most seeders wins, preferred versions such as GraphicAudio come first, and every part of a multi-part release is grabbed (Settings → Search & sources → Release picking).
+- **Phone-friendly Library.** Phones get small cover images, and touch screens skip the heavy blur effects, so big libraries stay responsive on mobile browsers.
+- **Smarter release picking.** Most seeders wins, preferred versions come first, and every part of a multi-part release is grabbed (Settings → Search & sources → Release picking).
+- **Sort by seeders.** Discover's Sort menu has a **Most seeders** choice for indexer results.
 - **Covers for indexer results.** Prowlarr and Torznab search results show cover art.
 - **Automatic updates.** New official Narratarr releases are merged in and built automatically.
 
