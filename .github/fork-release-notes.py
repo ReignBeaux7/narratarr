@@ -25,6 +25,7 @@ Everything above, plus:
 - **Phone-friendly Library.** Phones get small cover images, and touch screens skip the heavy blur effects, so big libraries stay responsive on mobile browsers.
 - **Smarter release picking.** Most seeders wins, preferred versions come first, and every part of a multi-part release is grabbed (Settings → Search & sources → Release picking).
 - **Sort by seeders.** Discover's Sort menu has a **Most seeders** choice for indexer results.
+- **Picked for you.** Discover's Audible tab suggests books like the ones in your library, with seeders from your indexers.
 - **Covers for indexer results.** Prowlarr and Torznab search results show cover art.
 - **Automatic updates.** New official Narratarr releases are merged in and built automatically.
 

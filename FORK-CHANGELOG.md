@@ -6,7 +6,7 @@ notes on each version (Narratarr's changes plus this fork's), see the
 [CHANGELOG.md](CHANGELOG.md) (also in the app under Settings → Updates → What's new).
 
 The fork's changes live in their own files, so new Narratarr releases merge in without conflicts:
-`narratarr/mobilefix.py`, `narratarr/forkprefs.py`, `narratarr/thumbs.py`,
+`narratarr/mobilefix.py`, `narratarr/forkprefs.py`, `narratarr/forkrecs.py`, `narratarr/thumbs.py`,
 `narratarr/static/mobile.css`, `narratarr/static/smooth.js`, `narratarr/static/forkui.js`,
 `.github/workflows/sync-upstream.yml`, two lines in the `Dockerfile`, and their tests.
 
@@ -23,6 +23,12 @@ Every 6 hours the fork checks for a new official Narratarr release, merges it, a
 - 2026-11-02: merged Narratarr **v0.8.8** (tidy library)
 
 ## Fork changes
+
+### 2026-12-07
+- **Picked for you:** a new category in Discover's Audible tab. It suggests books like the
+  ones in your library (Audible's "listeners also enjoyed" and next-in-series), leaves out books
+  you already have, and checks your indexers so each pick shows its seeders. Picks you can get
+  come first.
 
 ### 2026-12-06
 - **Sort by seeders:** Discover's Sort menu has a **Most seeders** choice, which orders indexer

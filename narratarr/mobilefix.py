@@ -17,6 +17,8 @@ around the normal app and then runs it exactly as `narratarr` would:
    gives them a cover link (/api/fork/indexer-cover) that looks the book up in Apple's
    audiobook catalog when the picture is actually shown.
 6. "Most seeders" in Discover's Sort menu (static/forkui.js).
+7. "Picked for you" in Discover's Audible tab (forkrecs.py): books like the ones in the
+   library, checked against your indexers.
 5. Release picking (forkprefs.py, settings in static/forkui.js): most seeders wins,
    preferred versions, and grabbing every part of multi-part releases.
 
@@ -118,6 +120,11 @@ def install(app) -> None:
             forkprefs.install(app)
         except Exception:  # noqa: BLE001 - the rest of the fix still works without it
             log.exception("Release picking couldn't be added")
+        try:
+            from . import forkrecs
+            forkrecs.install()
+        except Exception:  # noqa: BLE001 - the rest of the fix still works without it
+            log.exception("Picked for you couldn't be added")
 
     async def mobile_fix(request, call_next):
         path = request.url.path
