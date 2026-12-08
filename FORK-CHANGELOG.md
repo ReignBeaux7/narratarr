@@ -16,6 +16,7 @@ Every 6 hours the fork checks for a new official Narratarr release, merges it, a
 `ghcr.io/reignbeaux7/narratarr:latest`. Each merge is listed here.
 
 <!-- sync-upstream adds a line below for every release it merges -->
+- 2026-12-08: merged Narratarr **v0.9.10**
 - 2026-12-07: merged Narratarr **v0.9.9**
 - 2026-11-27: merged Narratarr **v0.9.8**
 - 2026-11-18: merged Narratarr **v0.9.7**
